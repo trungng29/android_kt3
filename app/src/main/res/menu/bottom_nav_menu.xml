@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/danhSach"
+        android:icon="@drawable/format_list_bulleted_24px"
+        android:title="Danh sách" />
+
+    <item
+        android:id="@+id/thongTin"
+        android:icon="@drawable/book_4_24px"
+        android:title="Thông tin" />
+
+    <item
+        android:id="@+id/thongKe"
+        android:icon="@drawable/bar_chart_24px"
+        android:title="Tìm kiếm" />
+</menu>
