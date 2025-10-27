@@ -1,87 +1,133 @@
 package com.example.appkt3.view;
 
 import android.os.Bundle;
-
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.CheckBox;
+import android.widget.CompoundButton;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.widget.SearchView;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.Toast; // Thêm để test
-
-import com.example.appkt3.R;
-import com.example.appkt3.adapter.SongAdapter;
-import com.example.appkt3.databasehelper.SongDBHelper; // Import SongDBHelper
-import com.example.appkt3.model.Song; // Import Song model
+import com.example.appkt3.R; // Cần import R để lấy ID
+import com.example.appkt3.adapter.SachAdapter;
+import com.example.appkt3.database.DBHelper;
+// import com.example.appkt3.databinding.FragmentDsSachBinding; // Bỏ import này
+import com.example.appkt3.model.Sach;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
+// 1. Đổi tên class cho khớp với tên file
 public class DanhSachFragment extends Fragment {
 
-    private RecyclerView recyclerViewSongs;
-    private SongAdapter songAdapter;
-    private SongDBHelper dbHelper;
-    private List<Song> songList;
+    // 2. Khai báo các View
+    private SearchView searchView;
+    private CheckBox checkboxKhoaHoc, checkboxVanHoc, checkboxThieuNhi;
+    private RecyclerView recyclerViewSach;
 
-    public DanhSachFragment() {
-        // Required empty public constructor
-    }
+    private DBHelper dbHelper;
+    private SachAdapter sachAdapter;
+    private List<Sach> originalSachList;
+    private String currentSearchQuery = "";
+    private Set<String> selectedCategories = new HashSet<>();
 
-    // Phương thức factory để tạo instance của Fragment (nếu bạn muốn truyền tham số)
-    public static DanhSachFragment newInstance(String param1, String param2) {
-        DanhSachFragment fragment = new DanhSachFragment();
-        Bundle args = new Bundle();
-        // args.putString(ARG_PARAM1, param1); // Nếu bạn có sử dụng các tham số này
-        // args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
-
+    @Nullable
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        // Khởi tạo DB Helper ở đây hoặc trong onCreateView
-        dbHelper = new SongDBHelper(getContext()); // getContext() hoạt động sau khi Fragment được gắn vào Activity
-
-        // Lấy danh sách bài hát ban đầu từ DB
-        songList = dbHelper.getAllSongs();
-    }
-
-    @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
+    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        // 3. Inflate layout một cách thông thường
         View view = inflater.inflate(R.layout.fragment_danh_sach, container, false);
-
-        // Ánh xạ RecyclerView từ layout của fragment
-        recyclerViewSongs = view.findViewById(R.id.rvSong);
-
-        // Cấu hình LayoutManager (ví dụ: LinearLayoutManager cho danh sách dọc)
-        recyclerViewSongs.setLayoutManager(new LinearLayoutManager(getContext()));
-
-        // Khởi tạo và gán Adapter
-        songAdapter = new SongAdapter(getContext(), songList); // Sử dụng danh sách đã load ở onCreate
-        recyclerViewSongs.setAdapter(songAdapter);
-
         return view;
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+
+        // 4. Ánh xạ các View bằng findViewById
+        searchView = view.findViewById(R.id.searchView);
+        checkboxKhoaHoc = view.findViewById(R.id.checkbox_khoa_hoc);
+        checkboxVanHoc = view.findViewById(R.id.checkbox_van_hoc);
+        checkboxThieuNhi = view.findViewById(R.id.checkbox_thieu_nhi);
+        recyclerViewSach = view.findViewById(R.id.recyclerView_sach);
+
+        dbHelper = new DBHelper(getContext());
+        originalSachList = dbHelper.getAllSach();
+
+        sachAdapter = new SachAdapter(new ArrayList<>());
+        recyclerViewSach.setLayoutManager(new LinearLayoutManager(getContext()));
+        recyclerViewSach.setAdapter(sachAdapter);
+
+        setupSearchView();
+        setupCategoryCheckboxes();
+        filterList(); // Hiển thị danh sách ban đầu
+    }
+
+    private void setupSearchView() {
+        // 5. Thay thế binding.searchView bằng searchView
+        searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener() {
+            @Override
+            public boolean onQueryTextSubmit(String query) {
+                return false;
+            }
+
+            @Override
+            public boolean onQueryTextChange(String newText) {
+                currentSearchQuery = newText;
+                filterList();
+                return true;
+            }
+        });
+    }
+
+    private void setupCategoryCheckboxes() {
+        CompoundButton.OnCheckedChangeListener listener = (buttonView, isChecked) -> {
+            String category = buttonView.getText().toString();
+            if (isChecked) {
+                selectedCategories.add(category);
+            } else {
+                selectedCategories.remove(category);
+            }
+            filterList();
+        };
+        // 6. Thay thế binding.checkbox... bằng checkbox...
+        checkboxKhoaHoc.setOnCheckedChangeListener(listener);
+        checkboxVanHoc.setOnCheckedChangeListener(listener);
+        checkboxThieuNhi.setOnCheckedChangeListener(listener);
+    }
+
+    private void filterList() {
+        List<Sach> filteredList = new ArrayList<>(originalSachList);
+
+        // Lọc theo text search
+        if (!currentSearchQuery.isEmpty()) {
+            filteredList = filteredList.stream()
+                    .filter(sach -> sach.getTenSach().toLowerCase().contains(currentSearchQuery.toLowerCase()))
+                    .collect(Collectors.toList());
+        }
+
+        // Lọc theo thể loại
+        if (!selectedCategories.isEmpty()) {
+            filteredList = filteredList.stream()
+                    .filter(sach -> selectedCategories.contains(sach.getTheLoai()))
+                    .collect(Collectors.toList());
+        }
+
+        sachAdapter.updateList(filteredList);
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        // Luôn cập nhật danh sách mỗi khi Fragment được hiển thị lại
-        // (Ví dụ: sau khi quay lại từ màn hình thêm/sửa bài hát)
-        loadSongsFromDatabase();
+        // Cập nhật lại danh sách khi quay lại Fragment (ví dụ sau khi thêm sách mới)
+        originalSachList = dbHelper.getAllSach();
+        filterList();
     }
-
-    private void loadSongsFromDatabase() {
-        // Lấy lại danh sách bài hát từ database
-        List<Song> updatedSongList = dbHelper.getAllSongs();
-        // Cập nhật dữ liệu cho adapter
-        songAdapter.setSongList(updatedSongList);
-    }
-
 }

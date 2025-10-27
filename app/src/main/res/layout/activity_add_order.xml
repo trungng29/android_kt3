@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    tools:context=".view.AddActivity">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Tạo Đơn Hàng Mới"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="24dp"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Chọn Sách:" />
+    <Spinner
+        android:id="@+id/spinner_sach"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginBottom="16dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Chọn Khách Hàng:" />
+    <Spinner
+        android:id="@+id/spinner_khach_hang"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginBottom="16dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Ngày Đặt Hàng:"/>
+
+    <EditText
+        android:id="@+id/edt_ngay_dat"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginBottom="16dp"
+        android:clickable="true"
+        android:focusable="false"
+        android:hint="Nhấn để chọn ngày"
+        android:minHeight="48dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Số Lượng:" />
+
+    <EditText
+        android:id="@+id/edt_so_luong"
+        android:layout_height="48dp"
+        android:layout_width="match_parent"
+        android:inputType="number"
+        android:hint="Nhập số lượng"
+        android:layout_marginBottom="16dp"/>
+
+    <TextView
+        android:id="@+id/tv_thanh_tien"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Thành tiền: 0 VND"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:layout_gravity="end"
+        android:layout_marginBottom="24dp"/>
+
+    <Button
+        android:id="@+id/btn_luu_don_hang"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Lưu Đơn Hàng" />
+
+</LinearLayout>

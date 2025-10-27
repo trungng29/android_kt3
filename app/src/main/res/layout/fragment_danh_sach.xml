@@ -1,19 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".view.DanhSachFragment"
-    android:background="#9FA8DA">
+    android:orientation="vertical">
+
+    <androidx.appcompat.widget.SearchView
+        android:id="@+id/searchView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:queryHint="Tìm kiếm theo tên sách..."
+        app:iconifiedByDefault="false"
+        android:layout_margin="8dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:layout_marginBottom="8dp">
+
+        <CheckBox
+            android:id="@+id/checkbox_khoa_hoc"
+            android:layout_width="wrap_content"
+            android:text="Khoa học"
+            android:layout_height="50dp"/>
+
+        <CheckBox
+            android:id="@+id/checkbox_van_hoc"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Văn học"/>
+
+        <CheckBox
+            android:id="@+id/checkbox_thieu_nhi"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Thiếu nhi"/>
+    </LinearLayout>
+
 
     <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvSong"
+        android:id="@+id/recyclerView_sach"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        tools:listitem="@layout/card_danh_sach" />
-</androidx.constraintlayout.widget.ConstraintLayout>
+        android:padding="8dp"
+        android:layout_height="match_parent"/>
+
+</LinearLayout>
